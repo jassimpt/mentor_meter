@@ -26,11 +26,8 @@ class AuthWrapper extends StatelessWidget {
 
         // Navigate based on authentication state
         if (authController.isAuthenticated) {
-          // User is logged in, show home screen
-          // Replace this with your actual home screen
           return const HomeScreenMentor();
         } else {
-          // User is not logged in, show login screen
           return const LoginScreen();
         }
       },

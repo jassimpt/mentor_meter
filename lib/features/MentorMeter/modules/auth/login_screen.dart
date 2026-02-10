@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:web_scoket/features/MentorMeter/modules/auth/controllers/auth_controller.dart';
 import 'package:web_scoket/features/MentorMeter/modules/auth/create_account_screen.dart';
+import 'package:web_scoket/features/MentorMeter/modules/auth/forgot_password_screen.dart';
 import 'package:web_scoket/features/MentorMeter/modules/auth/widgets/custom_fields.dart';
 import 'package:web_scoket/features/MentorMeter/modules/auth/widgets/custom_google_button.dart';
 import 'package:web_scoket/features/MentorMeter/modules/home/home_screen.dart';
@@ -227,7 +228,42 @@ class _LoginScreenState extends State<LoginScreen>
                           isPassword: true,
                         ),
 
-                        const SizedBox(height: 32),
+                        const SizedBox(height: 12),
+
+                        // Forgot Password Link
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const ForgotPasswordScreen(),
+                                ),
+                              );
+                            },
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 2,
+                              ),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: const Text(
+                              'Forgot Password?',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF4F46E5),
+                                letterSpacing: 0.1,
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 24),
 
                         Consumer<AuthController>(
                           builder: (context, authController, child) {

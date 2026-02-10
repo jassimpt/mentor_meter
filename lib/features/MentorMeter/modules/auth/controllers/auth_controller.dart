@@ -237,6 +237,46 @@ class AuthController extends ChangeNotifier {
     }
   }
 
+  // Verify recovery OTP and set new password (OTP-based flow, no deep links)
+  Future<bool> verifyAndResetPassword({
+    required String email,
+    required String otp,
+    required String newPassword,
+  }) async {
+    try {
+      _setResetPasswordLoading(true);
+      _clearError();
+
+      // Step 1: Verify the OTP code from the recovery email
+      await Supabase.instance.client.auth.verifyOTP(
+        email: email,
+        token: otp,
+        type: OtpType.recovery,
+      );
+
+      // Step 2: Update the password (user is now authenticated via OTP)
+      await Supabase.instance.client.auth.updateUser(
+        UserAttributes(password: newPassword),
+      );
+
+      // Step 3: Sign out so user can log in with new password
+      await Supabase.instance.client.auth.signOut();
+      _currentUser = null;
+      _authState = AuthState.unauthenticated;
+
+      return true;
+    } on AuthException catch (e) {
+      _handleAuthException(e);
+      return false;
+    } catch (e) {
+      _setError('Failed to reset password. Please try again.');
+      debugPrint('Password reset error: $e');
+      return false;
+    } finally {
+      _setResetPasswordLoading(false);
+    }
+  }
+
   // Handle AuthExceptions
   void _handleAuthException(AuthException e) {
     switch (e.statusCode) {
