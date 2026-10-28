@@ -1,296 +1,142 @@
-// lib/features/MentorMeter/modules/schedule/services/schedule_service.dart
+import 'package:web_scoket/core/network/api_client.dart';
+import 'package:web_scoket/core/network/api_records.dart';
+import 'package:web_scoket/features/MentorMeter/modules/reviewForm/models/review_model.dart';
+import '../model/schedule_model.dart';
 
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:web_scoket/features/MentorMeter/modules/scheduleform/model/schedule_model.dart';
+class ScheduleCompletion {
+  const ScheduleCompletion({required this.schedule, required this.review});
+  final ScheduleModel schedule;
+  final ReviewModel review;
+}
 
 class ScheduleService {
-  final SupabaseClient _supabase = Supabase.instance.client;
+  ScheduleService({ApiClient? api}) : _api = api ?? ApiClient.instance;
+  final ApiClient _api;
 
-  // Get current user ID
-  String? get currentUserId => _supabase.auth.currentUser?.id;
+  String _path(String id) => '/api/schedules/${Uri.encodeComponent(id)}';
 
-  /// Create a new schedule
-  Future<ScheduleModel> createSchedule(ScheduleModel schedule) async {
-    try {
-      if (currentUserId == null) {
-        throw Exception('User not authenticated');
-      }
+  Future<ScheduleModel> createSchedule(ScheduleModel schedule) async =>
+      ScheduleModel.fromJson(
+          await _api.post('/api/schedules', schedule.toCreateJson()));
 
-      // Ensure the schedule has the correct user ID
-      final scheduleData = schedule.copyWith(userId: currentUserId!).toCreateJson();
+  Future<List<ScheduleModel>> getSchedules(
+          {int? limit,
+          int? offset,
+          String? orderBy = 'schedule_date',
+          bool ascending = true}) =>
+      _list(
+          orderBy: orderBy ?? 'schedule_date',
+          ascending: ascending,
+          limit: limit,
+          offset: offset);
 
-      final response =
-          await _supabase.from('schedule').insert(scheduleData).select().single();
-
-      return ScheduleModel.fromJson(response);
-    } on PostgrestException catch (e) {
-      throw Exception('Database error: ${e.message}');
-    } catch (e) {
-      throw Exception('Failed to create schedule: $e');
-    }
+  Future<List<ScheduleModel>> _list(
+      {required String orderBy,
+      required bool ascending,
+      int? limit,
+      int? offset,
+      bool Function(Map<String, dynamic>)? where}) async {
+    final response = await _api.get('/api/schedules');
+    return selectRecords(response,
+            orderBy: orderBy,
+            ascending: ascending,
+            limit: limit,
+            offset: offset,
+            where: where)
+        .map(ScheduleModel.fromJson)
+        .toList();
   }
 
-  /// Get all schedules for the current user
-  Future<List<ScheduleModel>> getSchedules({
-    int? limit,
-    int? offset,
-    String? orderBy = 'schedule_date',
-    bool ascending = true,
-  }) async {
-    try {
-      if (currentUserId == null) {
-        throw Exception('User not authenticated');
-      }
-
-      var query = _supabase
-          .from('schedule')
-          .select()
-          .eq('user_id', currentUserId!)
-          .order(orderBy!, ascending: ascending);
-
-      if (limit != null) {
-        query = query.limit(limit);
-      }
-
-      if (offset != null) {
-        query = query.range(offset, offset + (limit ?? 10) - 1);
-      }
-
-      final response = await query;
-
-      return (response as List)
-          .map((json) => ScheduleModel.fromJson(json))
-          .toList();
-    } on PostgrestException catch (e) {
-      throw Exception('Database error: ${e.message}');
-    } catch (e) {
-      throw Exception('Failed to fetch schedules: $e');
-    }
-  }
-
-  /// Get a specific schedule by ID
   Future<ScheduleModel?> getScheduleById(String scheduleId) async {
-    try {
-      if (currentUserId == null) {
-        throw Exception('User not authenticated');
-      }
-
-      final response = await _supabase
-          .from('schedule')
-          .select()
-          .eq('id', scheduleId)
-          .eq('user_id', currentUserId!)
-          .maybeSingle();
-
-      if (response == null) return null;
-
-      return ScheduleModel.fromJson(response);
-    } on PostgrestException catch (e) {
-      throw Exception('Database error: ${e.message}');
-    } catch (e) {
-      throw Exception('Failed to fetch schedule: $e');
+    final schedules = await getSchedules();
+    for (final schedule in schedules) {
+      if (schedule.id == scheduleId) return schedule;
     }
+    return null;
   }
 
-  /// Update an existing schedule
-  Future<ScheduleModel> updateSchedule(String scheduleId, ScheduleModel schedule) async {
-    try {
-      if (currentUserId == null) {
-        throw Exception('User not authenticated');
-      }
+  Future<ScheduleModel> updateSchedule(
+          String scheduleId, ScheduleModel schedule) async =>
+      ScheduleModel.fromJson(
+          await _api.put(_path(scheduleId), schedule.toUpdateJson()));
 
-      final response = await _supabase
-          .from('schedule')
-          .update(schedule.toUpdateJson())
-          .eq('id', scheduleId)
-          .eq('user_id', currentUserId!)
-          .select()
-          .single();
-
-      return ScheduleModel.fromJson(response);
-    } on PostgrestException catch (e) {
-      throw Exception('Database error: ${e.message}');
-    } catch (e) {
-      throw Exception('Failed to update schedule: $e');
-    }
-  }
-
-  /// Delete a schedule
   Future<void> deleteSchedule(String scheduleId) async {
-    try {
-      if (currentUserId == null) {
-        throw Exception('User not authenticated');
-      }
-
-      await _supabase
-          .from('schedule')
-          .delete()
-          .eq('id', scheduleId)
-          .eq('user_id', currentUserId!);
-    } on PostgrestException catch (e) {
-      throw Exception('Database error: ${e.message}');
-    } catch (e) {
-      throw Exception('Failed to delete schedule: $e');
-    }
+    await _api.delete(_path(scheduleId));
   }
 
-  /// Get schedules by date range
+  Future<ScheduleModel> updateStatus(String scheduleId, String status) async {
+    if (!['pending', 'completed', 'cancelled'].contains(status)) {
+      throw const ApiException('Invalid schedule status.');
+    }
+    return ScheduleModel.fromJson(
+        await _api.patch('${_path(scheduleId)}/status', {'status': status}));
+  }
+
+  Future<ScheduleCompletion> completeSchedule(
+      String scheduleId, double reviewScore) async {
+    if (!reviewScore.isFinite || reviewScore < 1 || reviewScore > 10) {
+      throw const ApiException('Review score must be between 1 and 10.');
+    }
+    final data = await _api
+        .post('${_path(scheduleId)}/complete', {'review_score': reviewScore});
+    return ScheduleCompletion(
+        schedule: ScheduleModel.fromJson(data['schedule']),
+        review: ReviewModel.fromJson(data['review']));
+  }
+
   Future<List<ScheduleModel>> getSchedulesByDateRange(
-    DateTime startDate,
-    DateTime endDate, {
-    String orderBy = 'schedule_date',
-    bool ascending = true,
-  }) async {
-    try {
-      if (currentUserId == null) {
-        throw Exception('User not authenticated');
-      }
+          DateTime startDate, DateTime endDate,
+          {String orderBy = 'schedule_date', bool ascending = true}) =>
+      _list(
+          orderBy: orderBy,
+          ascending: ascending,
+          where: (record) =>
+              inDateRange(record['schedule_date'], startDate, endDate));
 
-      final response = await _supabase
-          .from('schedule')
-          .select()
-          .eq('user_id', currentUserId!)
-          .gte('schedule_date', startDate.toIso8601String().split('T')[0])
-          .lte('schedule_date', endDate.toIso8601String().split('T')[0])
-          .order(orderBy, ascending: ascending);
+  Future<List<ScheduleModel>> searchSchedules(String searchTerm,
+          {String orderBy = 'schedule_date', bool ascending = true}) =>
+      _list(
+          orderBy: orderBy,
+          ascending: ascending,
+          where: (record) => matchesSearch(record, searchTerm,
+              ['mentor_name', 'intern_name', 'session_topic']));
 
-      return (response as List)
-          .map((json) => ScheduleModel.fromJson(json))
-          .toList();
-    } on PostgrestException catch (e) {
-      throw Exception('Database error: ${e.message}');
-    } catch (e) {
-      throw Exception('Failed to fetch schedules by date range: $e');
-    }
-  }
+  Future<List<ScheduleModel>> getUpcomingSchedules(
+          {int? limit,
+          String orderBy = 'schedule_date',
+          bool ascending = true}) =>
+      _list(
+          orderBy: orderBy,
+          ascending: ascending,
+          limit: limit,
+          where: (record) =>
+              record['schedule_date']
+                  .toString()
+                  .split('T')
+                  .first
+                  .compareTo(dateOnly(DateTime.now())) >=
+              0);
 
-  /// Search schedules by topic or names
-  Future<List<ScheduleModel>> searchSchedules(
-    String searchTerm, {
-    String orderBy = 'schedule_date',
-    bool ascending = true,
-  }) async {
-    try {
-      if (currentUserId == null) {
-        throw Exception('User not authenticated');
-      }
+  Future<List<ScheduleModel>> getPastSchedules(
+          {int? limit,
+          String orderBy = 'schedule_date',
+          bool ascending = false}) =>
+      _list(
+          orderBy: orderBy,
+          ascending: ascending,
+          limit: limit,
+          where: (record) =>
+              record['schedule_date']
+                  .toString()
+                  .split('T')
+                  .first
+                  .compareTo(dateOnly(DateTime.now())) <
+              0);
 
-      final response = await _supabase
-          .from('schedule')
-          .select()
-          .eq('user_id', currentUserId!)
-          .or(
-            'mentor_name.ilike.%$searchTerm%,'
-            'intern_name.ilike.%$searchTerm%,'
-            'session_topic.ilike.%$searchTerm%',
-          )
-          .order(orderBy, ascending: ascending);
-
-      return (response as List)
-          .map((json) => ScheduleModel.fromJson(json))
-          .toList();
-    } on PostgrestException catch (e) {
-      throw Exception('Database error: ${e.message}');
-    } catch (e) {
-      throw Exception('Failed to search schedules: $e');
-    }
-  }
-
-  /// Get upcoming schedules (future schedules)
-  Future<List<ScheduleModel>> getUpcomingSchedules({
-    int? limit,
-    String orderBy = 'schedule_date',
-    bool ascending = true,
-  }) async {
-    try {
-      if (currentUserId == null) {
-        throw Exception('User not authenticated');
-      }
-
-      final today = DateTime.now().toIso8601String().split('T')[0];
-
-      var query = _supabase
-          .from('schedule')
-          .select()
-          .eq('user_id', currentUserId!)
-          .gte('schedule_date', today)
-          .order(orderBy, ascending: ascending);
-
-      if (limit != null) {
-        query = query.limit(limit);
-      }
-
-      final response = await query;
-
-      return (response as List)
-          .map((json) => ScheduleModel.fromJson(json))
-          .toList();
-    } on PostgrestException catch (e) {
-      throw Exception('Database error: ${e.message}');
-    } catch (e) {
-      throw Exception('Failed to fetch upcoming schedules: $e');
-    }
-  }
-
-  /// Get past schedules
-  Future<List<ScheduleModel>> getPastSchedules({
-    int? limit,
-    String orderBy = 'schedule_date',
-    bool ascending = false,
-  }) async {
-    try {
-      if (currentUserId == null) {
-        throw Exception('User not authenticated');
-      }
-
-      final today = DateTime.now().toIso8601String().split('T')[0];
-
-      var query = _supabase
-          .from('schedule')
-          .select()
-          .eq('user_id', currentUserId!)
-          .lt('schedule_date', today)
-          .order(orderBy, ascending: ascending);
-
-      if (limit != null) {
-        query = query.limit(limit);
-      }
-
-      final response = await query;
-
-      return (response as List)
-          .map((json) => ScheduleModel.fromJson(json))
-          .toList();
-    } on PostgrestException catch (e) {
-      throw Exception('Database error: ${e.message}');
-    } catch (e) {
-      throw Exception('Failed to fetch past schedules: $e');
-    }
-  }
-
-  /// Get schedules for today
-  Future<List<ScheduleModel>> getTodaySchedules() async {
-    try {
-      if (currentUserId == null) {
-        throw Exception('User not authenticated');
-      }
-
-      final today = DateTime.now().toIso8601String().split('T')[0];
-
-      final response = await _supabase
-          .from('schedule')
-          .select()
-          .eq('user_id', currentUserId!)
-          .eq('schedule_date', today)
-          .order('schedule_time', ascending: true);
-
-      return (response as List)
-          .map((json) => ScheduleModel.fromJson(json))
-          .toList();
-    } on PostgrestException catch (e) {
-      throw Exception('Database error: ${e.message}');
-    } catch (e) {
-      throw Exception('Failed to fetch today\'s schedules: $e');
-    }
-  }
+  Future<List<ScheduleModel>> getTodaySchedules() => _list(
+      orderBy: 'schedule_time',
+      ascending: true,
+      where: (record) =>
+          record['schedule_date'].toString().split('T').first ==
+          dateOnly(DateTime.now()));
 }

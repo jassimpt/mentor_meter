@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:web_scoket/features/MentorMeter/modules/home/home_screen.dart';
+import 'package:web_scoket/features/MentorMeter/modules/auth/auth_wrapper.dart';
 
 class PaymentConfigScreen extends StatefulWidget {
   final bool isFromLogin;
@@ -130,7 +130,7 @@ class _PaymentConfigScreenState extends State<PaymentConfigScreen>
             Navigator.pushAndRemoveUntil(
               context,
               MaterialPageRoute(
-                builder: (context) => HomeScreenMentor(),
+                builder: (context) => const AuthWrapper(),
               ),
               (route) => false,
             );

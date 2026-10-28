@@ -1,3 +1,4 @@
+import 'package:web_scoket/core/network/api_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:web_scoket/features/MentorMeter/modules/reviewForm/service/review_service.dart';
@@ -40,6 +41,7 @@ class ReviewController extends ChangeNotifier {
 
   // Constructor - Initialize payment amount
   ReviewController() {
+    ApiClient.instance.addListener(reset);
     loadPaymentAmount();
   }
 
@@ -87,7 +89,7 @@ class ReviewController extends ChangeNotifier {
     required String internName,
     required DateTime reviewDate,
     required String reviewTopic,
-    required int reviewScore,
+    required double reviewScore,
   }) async {
     try {
       _setState(ReviewState.loading);
@@ -159,7 +161,7 @@ class ReviewController extends ChangeNotifier {
     required String internName,
     required DateTime reviewDate,
     required String reviewTopic,
-    required int reviewScore,
+    required double reviewScore,
   }) async {
     try {
       _setState(ReviewState.loading);
@@ -286,18 +288,18 @@ class ReviewController extends ChangeNotifier {
   double get averageScore {
     if (_reviews.isEmpty) return 0.0;
     final total =
-        _reviews.fold<int>(0, (sum, review) => sum + review.reviewScore);
+        _reviews.fold<double>(0, (sum, review) => sum + review.reviewScore);
     return total / _reviews.length;
   }
 
   /// Get highest score from loaded reviews
-  int get highestScore {
+  double get highestScore {
     if (_reviews.isEmpty) return 0;
     return _reviews.map((r) => r.reviewScore).reduce((a, b) => a > b ? a : b);
   }
 
   /// Get lowest score from loaded reviews
-  int get lowestScore {
+  double get lowestScore {
     if (_reviews.isEmpty) return 0;
     return _reviews.map((r) => r.reviewScore).reduce((a, b) => a < b ? a : b);
   }
@@ -366,6 +368,7 @@ class ReviewController extends ChangeNotifier {
 
   @override
   void dispose() {
+    ApiClient.instance.removeListener(reset);
     super.dispose();
   }
 }

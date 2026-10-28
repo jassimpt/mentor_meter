@@ -7,7 +7,7 @@ class ReviewModel {
   final String internName;
   final DateTime reviewDate;
   final String reviewTopic;
-  final int reviewScore;
+  final double reviewScore;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -32,12 +32,12 @@ class ReviewModel {
       internName: json['intern_name'],
       reviewDate: DateTime.parse(json['review_date']),
       reviewTopic: json['review_topic'],
-      reviewScore: json['review_score'],
-      createdAt: json['created_at'] != null 
-          ? DateTime.parse(json['created_at']) 
+      reviewScore: double.parse(json['review_score'].toString()),
+      createdAt: json['created_at'] != null
+          ? DateTime.parse(json['created_at'])
           : null,
-      updatedAt: json['updated_at'] != null 
-          ? DateTime.parse(json['updated_at']) 
+      updatedAt: json['updated_at'] != null
+          ? DateTime.parse(json['updated_at'])
           : null,
     );
   }
@@ -58,16 +58,7 @@ class ReviewModel {
   }
 
   // Convert to JSON for creating new review (without id, createdAt, updatedAt)
-  Map<String, dynamic> toCreateJson() {
-    return {
-      'user_id': userId,
-      'mentor_name': mentorName,
-      'intern_name': internName,
-      'review_date': reviewDate.toIso8601String().split('T')[0], // Date only
-      'review_topic': reviewTopic,
-      'review_score': reviewScore,
-    };
-  }
+  Map<String, dynamic> toCreateJson() => toUpdateJson();
 
   // Convert to JSON for updating review (without user_id, createdAt)
   Map<String, dynamic> toUpdateJson() {
@@ -88,7 +79,7 @@ class ReviewModel {
     String? internName,
     DateTime? reviewDate,
     String? reviewTopic,
-    int? reviewScore,
+    double? reviewScore,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {

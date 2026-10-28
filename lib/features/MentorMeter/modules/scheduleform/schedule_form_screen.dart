@@ -23,6 +23,8 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen>
   final TextEditingController _reviewTopicController = TextEditingController();
   final TextEditingController _reviewTimeController = TextEditingController();
 
+  final _meetLinkController = TextEditingController();
+
   DateTime? _selectedDate;
   TimeOfDay? _selectedTime;
   late ScheduleController _scheduleController;
@@ -165,6 +167,7 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen>
     _reviewDateController.clear();
     _reviewTopicController.clear();
     _reviewTimeController.clear();
+    _meetLinkController.clear();
     _selectedDate = null;
     _selectedTime = null;
     _scheduleController.clearError();
@@ -179,6 +182,7 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen>
     _reviewDateController.dispose();
     _reviewTopicController.dispose();
     _reviewTimeController.dispose();
+    _meetLinkController.dispose();
     super.dispose();
   }
 
@@ -255,8 +259,12 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen>
         mentorName: _mentorNameController.text.trim(),
         internName: _internNameController.text.trim(),
         scheduleDate: _selectedDate!,
-        scheduleTime: _reviewTimeController.text,
+        scheduleTime:
+            '${_selectedTime!.hour.toString().padLeft(2, '0')}:${_selectedTime!.minute.toString().padLeft(2, '0')}',
         sessionTopic: _reviewTopicController.text.trim(),
+        meetLink: _meetLinkController.text.trim().isEmpty
+            ? null
+            : _meetLinkController.text.trim(),
       );
 
       // Navigation on success is handled in the state change listener
@@ -534,6 +542,26 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen>
                               },
                             ),
 
+                            const SizedBox(height: 20),
+
+                            CustomFields(
+                              controller: _meetLinkController,
+                              label: 'Meeting Link (optional)',
+                              hint: 'https://meet.google.com/...',
+                              prefixIcon: Icons.link,
+                              keyboardType: TextInputType.url,
+                              validator: (value) {
+                                if (value == null || value.trim().isEmpty)
+                                  return null;
+                                final uri = Uri.tryParse(value.trim());
+                                if (uri == null ||
+                                    !['http', 'https'].contains(uri.scheme) ||
+                                    uri.host.isEmpty) {
+                                  return 'Please enter a valid meeting URL';
+                                }
+                                return null;
+                              },
+                            ),
                             const SizedBox(height: 20),
 
                             // Schedule Time Field

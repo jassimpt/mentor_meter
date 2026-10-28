@@ -189,46 +189,57 @@ class _HomeScreenMentorState extends State<HomeScreenMentor>
                     position: _slideAnimation,
                     child: Consumer<ReviewController>(
                       builder: (context, reviewController, child) {
-                        return GridView.count(
-                          physics: const NeverScrollableScrollPhysics(),
-                          shrinkWrap: true,
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 16,
-                          mainAxisSpacing: 16,
-                          childAspectRatio: 1.1,
+                        final cards = <Widget>[
+                          _buildDashboardCard(
+                            title: 'Total Reviews',
+                            subtitle: 'This Month',
+                            value: reviewController.totalReviewsThisMonth
+                                .toString(),
+                            icon: Icons.rate_review_outlined,
+                            color: const Color(0xFF4F46E5),
+                          ),
+                          _buildDashboardCard(
+                            title: 'Total Payment',
+                            subtitle: 'This Month',
+                            value:
+                                reviewController.totalPaymentThisMonthFormatted,
+                            icon: Icons.payments_outlined,
+                            color: const Color(0xFF059669),
+                          ),
+                          _buildDashboardCard(
+                            title: 'Reviews Today',
+                            subtitle: 'Today',
+                            value:
+                                reviewController.totalReviewsToday.toString(),
+                            icon: Icons.today_outlined,
+                            color: const Color(0xFFDC2626),
+                          ),
+                          _buildDashboardCard(
+                            title: 'Today\'s Earnings',
+                            subtitle: 'Today',
+                            value: reviewController.totalEarningsTodayFormatted,
+                            icon: Icons.trending_up_rounded,
+                            color: const Color(0xFFD97706),
+                          ),
+                        ];
+                        return Column(
                           children: [
-                            _buildDashboardCard(
-                              title: 'Total Reviews',
-                              subtitle: 'This Month',
-                              value: reviewController.totalReviewsThisMonth
-                                  .toString(),
-                              icon: Icons.rate_review_outlined,
-                              color: const Color(0xFF4F46E5),
-                            ),
-                            _buildDashboardCard(
-                              title: 'Total Payment',
-                              subtitle: 'This Month',
-                              value: reviewController
-                                  .totalPaymentThisMonthFormatted,
-                              icon: Icons.payments_outlined,
-                              color: const Color(0xFF059669),
-                            ),
-                            _buildDashboardCard(
-                              title: 'Reviews Today',
-                              subtitle: 'Today',
-                              value:
-                                  reviewController.totalReviewsToday.toString(),
-                              icon: Icons.today_outlined,
-                              color: const Color(0xFFDC2626),
-                            ),
-                            _buildDashboardCard(
-                              title: 'Today\'s Earnings',
-                              subtitle: 'Today',
-                              value:
-                                  reviewController.totalEarningsTodayFormatted,
-                              icon: Icons.trending_up_rounded,
-                              color: const Color(0xFFD97706),
-                            ),
+                            for (var index = 0;
+                                index < cards.length;
+                                index += 2) ...[
+                              if (index > 0) const SizedBox(height: 16),
+                              IntrinsicHeight(
+                                child: Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Expanded(child: cards[index]),
+                                    const SizedBox(width: 16),
+                                    Expanded(child: cards[index + 1]),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ],
                         );
                       },
@@ -263,13 +274,15 @@ class _HomeScreenMentorState extends State<HomeScreenMentor>
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
-                              'Latest Reviews',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF1F2937),
-                                letterSpacing: -0.2,
+                            const Expanded(
+                              child: Text(
+                                'Latest Reviews',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF1F2937),
+                                  letterSpacing: -0.2,
+                                ),
                               ),
                             ),
                             TextButton(
@@ -404,6 +417,7 @@ class _HomeScreenMentorState extends State<HomeScreenMentor>
         ),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Icon and Trend
@@ -426,7 +440,7 @@ class _HomeScreenMentorState extends State<HomeScreenMentor>
             ],
           ),
 
-          const Spacer(),
+          const SizedBox(height: 16),
 
           // Value
           Text(
@@ -660,7 +674,7 @@ class _HomeScreenMentorState extends State<HomeScreenMentor>
   Widget _buildScheduleReviewButton() {
     return Container(
       width: double.infinity,
-      height: 56,
+      constraints: const BoxConstraints(minHeight: 56),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [Color(0xFF059669), Color(0xFF10B981)],
@@ -684,7 +698,7 @@ class _HomeScreenMentorState extends State<HomeScreenMentor>
             _handleScheduleReview();
           },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -693,14 +707,17 @@ class _HomeScreenMentorState extends State<HomeScreenMentor>
                   color: Colors.white,
                   size: 22,
                 ),
-                SizedBox(width: 12),
-                Text(
-                  'Schedule',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                    letterSpacing: -0.1,
+                SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    'Schedule',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                      letterSpacing: -0.1,
+                    ),
                   ),
                 ),
               ],
@@ -714,7 +731,7 @@ class _HomeScreenMentorState extends State<HomeScreenMentor>
   Widget _buildSaveReviewButton() {
     return Container(
       width: double.infinity,
-      height: 56,
+      constraints: const BoxConstraints(minHeight: 56),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [Color(0xFF4F46E5), Color(0xFF6366F1)],
@@ -739,7 +756,7 @@ class _HomeScreenMentorState extends State<HomeScreenMentor>
             _handleSaveReview();
           },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -748,14 +765,17 @@ class _HomeScreenMentorState extends State<HomeScreenMentor>
                   color: Colors.white,
                   size: 22,
                 ),
-                SizedBox(width: 12),
-                Text(
-                  'Save Review',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                    letterSpacing: -0.1,
+                SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    'Save Review',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                      letterSpacing: -0.1,
+                    ),
                   ),
                 ),
               ],

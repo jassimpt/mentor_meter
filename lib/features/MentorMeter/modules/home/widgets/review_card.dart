@@ -389,7 +389,7 @@ class ReviewCard extends StatelessWidget {
     );
   }
 
-  Color _getScoreColor(int score) {
+  Color _getScoreColor(double score) {
     if (score >= 8) {
       return const Color(0xFF059669); // Green for excellent
     } else if (score >= 6) {
@@ -401,7 +401,7 @@ class ReviewCard extends StatelessWidget {
     }
   }
 
-  String _getScoreLabel(int score) {
+  String _getScoreLabel(double score) {
     if (score >= 9) {
       return 'Excellent';
     } else if (score >= 8) {

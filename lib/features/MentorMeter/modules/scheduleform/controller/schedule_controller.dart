@@ -1,3 +1,4 @@
+import 'package:web_scoket/core/network/api_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:web_scoket/features/MentorMeter/modules/scheduleform/model/schedule_model.dart';
 import 'package:web_scoket/features/MentorMeter/modules/scheduleform/service/schedule_service.dart';
@@ -10,6 +11,10 @@ enum ScheduleState {
 }
 
 class ScheduleController extends ChangeNotifier {
+  ScheduleController() {
+    ApiClient.instance.addListener(reset);
+  }
+
   final ScheduleService _scheduleService = ScheduleService();
 
   // State management
@@ -44,6 +49,8 @@ class ScheduleController extends ChangeNotifier {
     required DateTime scheduleDate,
     required String scheduleTime,
     required String sessionTopic,
+    String? meetLink,
+    String? scheduleStatus,
   }) async {
     try {
       _setState(ScheduleState.loading);
@@ -55,6 +62,8 @@ class ScheduleController extends ChangeNotifier {
         scheduleDate: scheduleDate,
         scheduleTime: scheduleTime,
         sessionTopic: sessionTopic,
+        meetLink: meetLink,
+        scheduleStatus: scheduleStatus ?? 'pending',
       );
 
       final createdSchedule = await _scheduleService.createSchedule(schedule);
@@ -116,10 +125,13 @@ class ScheduleController extends ChangeNotifier {
     required DateTime scheduleDate,
     required String scheduleTime,
     required String sessionTopic,
+    String? meetLink,
+    String? scheduleStatus,
   }) async {
     try {
       _setState(ScheduleState.loading);
 
+      final existing = await _scheduleService.getScheduleById(scheduleId);
       final updatedSchedule = ScheduleModel(
         userId: '',
         mentorName: mentorName,
@@ -127,12 +139,16 @@ class ScheduleController extends ChangeNotifier {
         scheduleDate: scheduleDate,
         scheduleTime: scheduleTime,
         sessionTopic: sessionTopic,
+        meetLink: meetLink ?? existing?.meetLink,
+        scheduleStatus: scheduleStatus ?? existing?.scheduleStatus ?? 'pending',
       );
 
-      final result = await _scheduleService.updateSchedule(scheduleId, updatedSchedule);
+      final result =
+          await _scheduleService.updateSchedule(scheduleId, updatedSchedule);
 
       // Update in local list
-      final index = _schedules.indexWhere((schedule) => schedule.id == scheduleId);
+      final index =
+          _schedules.indexWhere((schedule) => schedule.id == scheduleId);
       if (index != -1) {
         _schedules[index] = result;
       }
@@ -160,6 +176,40 @@ class ScheduleController extends ChangeNotifier {
     } catch (e) {
       _setState(ScheduleState.error, error: e.toString());
       return false;
+    }
+  }
+
+  Future<bool> updateScheduleStatus(String scheduleId, String status) async {
+    try {
+      _setState(ScheduleState.loading);
+      final result = await _scheduleService.updateStatus(scheduleId, status);
+      final index =
+          _schedules.indexWhere((schedule) => schedule.id == scheduleId);
+      if (index != -1) _schedules[index] = result;
+      _currentSchedule = result;
+      _setState(ScheduleState.success);
+      return true;
+    } catch (e) {
+      _setState(ScheduleState.error, error: e.toString());
+      return false;
+    }
+  }
+
+  Future<ScheduleCompletion?> completeSchedule(
+      String scheduleId, double reviewScore) async {
+    try {
+      _setState(ScheduleState.loading);
+      final result =
+          await _scheduleService.completeSchedule(scheduleId, reviewScore);
+      final index =
+          _schedules.indexWhere((schedule) => schedule.id == scheduleId);
+      if (index != -1) _schedules[index] = result.schedule;
+      _currentSchedule = result.schedule;
+      _setState(ScheduleState.success);
+      return result;
+    } catch (e) {
+      _setState(ScheduleState.error, error: e.toString());
+      return null;
     }
   }
 
@@ -316,8 +366,8 @@ class ScheduleController extends ChangeNotifier {
     final now = DateTime.now();
     return _schedules.where((schedule) {
       return schedule.scheduleDate.year == now.year &&
-             schedule.scheduleDate.month == now.month &&
-             schedule.scheduleDate.day == now.day;
+          schedule.scheduleDate.month == now.month &&
+          schedule.scheduleDate.day == now.day;
     }).toList();
   }
 
@@ -362,13 +412,15 @@ class ScheduleController extends ChangeNotifier {
   ScheduleModel? get nextUpcomingSchedule {
     final upcoming = upcomingSchedules;
     if (upcoming.isEmpty) return null;
-    
-    upcoming.sort((a, b) => a.scheduleDateTimeComplete.compareTo(b.scheduleDateTimeComplete));
+
+    upcoming.sort((a, b) =>
+        a.scheduleDateTimeComplete.compareTo(b.scheduleDateTimeComplete));
     return upcoming.first;
   }
 
   @override
   void dispose() {
+    ApiClient.instance.removeListener(reset);
     super.dispose();
   }
 }

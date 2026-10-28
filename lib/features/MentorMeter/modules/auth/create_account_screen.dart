@@ -3,8 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:web_scoket/features/MentorMeter/modules/auth/controllers/auth_controller.dart';
 import 'package:web_scoket/features/MentorMeter/modules/auth/widgets/custom_fields.dart';
-import 'package:web_scoket/features/MentorMeter/modules/auth/widgets/custom_google_button.dart';
-import 'package:web_scoket/features/MentorMeter/modules/auth/widgets/custom_login_button.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -138,7 +136,7 @@ class _SignupScreenState extends State<SignupScreen>
       // Navigate based on auth state
       if (authController.authState == AuthState.authenticated) {
         // Navigate to main app
-        Navigator.pushReplacementNamed(context, '/home');
+        Navigator.popUntil(context, (route) => route.isFirst);
       } else {
         // Stay on signup screen or navigate to verification screen
         // You can add a verification screen route here
@@ -342,39 +340,6 @@ class _SignupScreenState extends State<SignupScreen>
                         ),
 
                         const SizedBox(height: 24),
-
-                        // Divider
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Container(
-                                height: 1,
-                                color: const Color(0xFFE5E7EB),
-                              ),
-                            ),
-                            const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 16),
-                              child: Text(
-                                'OR',
-                                style: TextStyle(
-                                  color: Color(0xFF9CA3AF),
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: Container(
-                                height: 1,
-                                color: const Color(0xFFE5E7EB),
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        const SizedBox(height: 24),
-
-                        CustomGoogleButton(),
 
                         const SizedBox(height: 32),
 

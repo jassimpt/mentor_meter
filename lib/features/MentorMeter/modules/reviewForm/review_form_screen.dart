@@ -104,7 +104,7 @@ class _ReviewFormScreenState extends State<ReviewFormScreen>
         internName: _internNameController.text.trim(),
         reviewDate: _selectedDate!,
         reviewTopic: _reviewTopicController.text.trim(),
-        reviewScore: int.parse(_reviewScoreController.text.trim()),
+        reviewScore: double.parse(_reviewScoreController.text.trim()),
       );
 
       if (!mounted) return;
@@ -433,14 +433,16 @@ class _ReviewFormScreenState extends State<ReviewFormScreen>
                               label: 'Review Score',
                               hint: 'Enter score (1-10)',
                               prefixIcon: Icons.star_outline_rounded,
-                              keyboardType: TextInputType.number,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                      decimal: true),
                               // enabled: !reviewController.isLoading,
                               validator: (value) {
                                 if (value == null || value.trim().isEmpty) {
                                   return 'Review score is required';
                                 }
-                                final score = int.tryParse(value.trim());
-                                if (score == null) {
+                                final score = double.tryParse(value.trim());
+                                if (score == null || !score.isFinite) {
                                   return 'Please enter a valid number';
                                 }
                                 if (score < 1 || score > 10) {

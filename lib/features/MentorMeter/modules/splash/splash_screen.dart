@@ -99,157 +99,174 @@ class _SplashScreenState extends State<SplashScreen>
         width: double.infinity,
         height: double.infinity,
         child: SafeArea(
-          child: Column(
-            children: [
-              Expanded(
-                flex: 3,
-                child: Center(
-                  child: AnimatedBuilder(
-                    animation: _animationController,
-                    builder: (context, child) {
-                      return FadeTransition(
-                        opacity: _fadeAnimation,
-                        child: ScaleTransition(
-                          scale: _scaleAnimation,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              // App Icon Container
-                              Container(
-                                width: 100,
-                                height: 100,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(24),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.08),
-                                      blurRadius: 30,
-                                      offset: const Offset(0, 8),
-                                      spreadRadius: 0,
-                                    ),
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.04),
-                                      blurRadius: 6,
-                                      offset: const Offset(0, 2),
-                                      spreadRadius: 0,
-                                    ),
-                                  ],
-                                  border: Border.all(
-                                    color: const Color(0xFFE8EBF0),
-                                    width: 1,
-                                  ),
-                                ),
-                                child: const Icon(
-                                  Icons.bar_chart_rounded,
-                                  size: 48,
-                                  color: Color(0xFF4F46E5),
-                                ),
-                              ),
-                              const SizedBox(height: 32),
-                              // App Name
-                              SlideTransition(
-                                position: _slideAnimation,
-                                child: const Column(
-                                  children: [
-                                    Text(
-                                      'MentorMeter',
-                                      style: TextStyle(
-                                        fontSize: 32,
-                                        fontWeight: FontWeight.w600,
-                                        color: Color(0xFF1F2937),
-                                        letterSpacing: -0.5,
-                                      ),
-                                    ),
-                                    SizedBox(height: 8),
-                                    Text(
-                                      'Track • Schedule • Manage Reviews',
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        color: Color(0xFF6B7280),
-                                        fontWeight: FontWeight.w400,
-                                        letterSpacing: 0.2,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-              Expanded(
-                flex: 1,
-                child: AnimatedBuilder(
-                  animation: _fadeAnimation,
-                  builder: (context, child) {
-                    return FadeTransition(
-                      opacity: _fadeAnimation,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 60),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: [
-                                FeatureIconWidget(
-                                    icon: Icons.schedule_outlined,
-                                    label: 'Schedule'),
-                                FeatureIconWidget(
-                                    icon: Icons.analytics_outlined,
-                                    label: 'Analytics'),
-                                FeatureIconWidget(
-                                    icon: Icons.payment_outlined,
-                                    label: 'Payments'),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 40),
-                          Container(
-                            width: 32,
-                            height: 3,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(2),
-                              color: const Color(0xFFE5E7EB),
-                            ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: Center(
                             child: AnimatedBuilder(
                               animation: _animationController,
                               builder: (context, child) {
-                                return FractionallySizedBox(
-                                  alignment: Alignment.centerLeft,
-                                  widthFactor: _animationController.value,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(2),
-                                      color: const Color(0xFF4F46E5),
+                                return FadeTransition(
+                                  opacity: _fadeAnimation,
+                                  child: ScaleTransition(
+                                    scale: _scaleAnimation,
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        // App Icon Container
+                                        Container(
+                                          width: 100,
+                                          height: 100,
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius:
+                                                BorderRadius.circular(24),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.black
+                                                    .withOpacity(0.08),
+                                                blurRadius: 30,
+                                                offset: const Offset(0, 8),
+                                                spreadRadius: 0,
+                                              ),
+                                              BoxShadow(
+                                                color: Colors.black
+                                                    .withOpacity(0.04),
+                                                blurRadius: 6,
+                                                offset: const Offset(0, 2),
+                                                spreadRadius: 0,
+                                              ),
+                                            ],
+                                            border: Border.all(
+                                              color: const Color(0xFFE8EBF0),
+                                              width: 1,
+                                            ),
+                                          ),
+                                          child: const Icon(
+                                            Icons.bar_chart_rounded,
+                                            size: 48,
+                                            color: Color(0xFF4F46E5),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 32),
+                                        // App Name
+                                        SlideTransition(
+                                          position: _slideAnimation,
+                                          child: const Column(
+                                            children: [
+                                              Text(
+                                                'MentorMeter',
+                                                style: TextStyle(
+                                                  fontSize: 32,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: Color(0xFF1F2937),
+                                                  letterSpacing: -0.5,
+                                                ),
+                                              ),
+                                              SizedBox(height: 8),
+                                              Text(
+                                                'Track • Schedule • Manage Reviews',
+                                                style: TextStyle(
+                                                  fontSize: 15,
+                                                  color: Color(0xFF6B7280),
+                                                  fontWeight: FontWeight.w400,
+                                                  letterSpacing: 0.2,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 );
                               },
                             ),
                           ),
-                          const SizedBox(height: 16),
-                          const Text(
-                            'Professional Review Management',
-                            style: TextStyle(
-                              color: Color(0xFF9CA3AF),
-                              fontSize: 13,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                          const SizedBox(height: 50),
-                        ],
-                      ),
-                    );
-                  },
+                        ),
+                        AnimatedBuilder(
+                          animation: _fadeAnimation,
+                          builder: (context, child) {
+                            return FadeTransition(
+                              opacity: _fadeAnimation,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  const Padding(
+                                    padding:
+                                        EdgeInsets.symmetric(horizontal: 60),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceEvenly,
+                                      children: [
+                                        FeatureIconWidget(
+                                            icon: Icons.schedule_outlined,
+                                            label: 'Schedule'),
+                                        FeatureIconWidget(
+                                            icon: Icons.analytics_outlined,
+                                            label: 'Analytics'),
+                                        FeatureIconWidget(
+                                            icon: Icons.payment_outlined,
+                                            label: 'Payments'),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 40),
+                                  Container(
+                                    width: 32,
+                                    height: 3,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(2),
+                                      color: const Color(0xFFE5E7EB),
+                                    ),
+                                    child: AnimatedBuilder(
+                                      animation: _animationController,
+                                      builder: (context, child) {
+                                        return FractionallySizedBox(
+                                          alignment: Alignment.centerLeft,
+                                          widthFactor:
+                                              _animationController.value,
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              borderRadius:
+                                                  BorderRadius.circular(2),
+                                              color: const Color(0xFF4F46E5),
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  const Text(
+                                    'Professional Review Management',
+                                    style: TextStyle(
+                                      color: Color(0xFF9CA3AF),
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 50),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-            ],
+              );
+            },
           ),
         ),
       ),

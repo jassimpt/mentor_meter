@@ -1,3 +1,6 @@
+import 'package:url_launcher/url_launcher.dart';
+import 'package:web_scoket/features/MentorMeter/modules/scheduleform/model/schedule_model.dart';
+import 'package:web_scoket/features/MentorMeter/modules/reviewForm/controller/review_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:web_scoket/features/MentorMeter/modules/scheduleform/controller/schedule_controller.dart';
@@ -15,10 +18,10 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
-  
+
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
-  
+
   DateTime? _selectedStartDate;
   DateTime? _selectedEndDate;
   String _searchTerm = '';
@@ -29,7 +32,7 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
     super.initState();
     _initializeAnimations();
     _setupSearch();
-    
+
     // Fetch initial schedules
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<ScheduleController>().fetchSchedules();
@@ -75,10 +78,11 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
 
   void _performSearch() {
     final controller = context.read<ScheduleController>();
-    
+
     if (_selectedStartDate != null && _selectedEndDate != null) {
       // Date range filter with optional search
-      controller.fetchSchedulesByDateRange(_selectedStartDate!, _selectedEndDate!);
+      controller.fetchSchedulesByDateRange(
+          _selectedStartDate!, _selectedEndDate!);
     } else if (_searchTerm.isNotEmpty) {
       // Search filter
       controller.searchSchedules(_searchTerm);
@@ -90,7 +94,7 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
 
   void _applyStatusFilter() {
     final controller = context.read<ScheduleController>();
-    
+
     switch (_selectedFilter) {
       case 'upcoming':
         controller.fetchUpcomingSchedules();
@@ -207,7 +211,7 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
                             ),
                           ),
                           const SizedBox(width: 16),
-                          
+
                           // Title
                           const Expanded(
                             child: Text(
@@ -222,9 +226,9 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
                           ),
                         ],
                       ),
-                      
+
                       const SizedBox(height: 24),
-                      
+
                       // Search and Filter Row
                       Row(
                         children: [
@@ -269,9 +273,9 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
                               ),
                             ),
                           ),
-                          
+
                           const SizedBox(width: 12),
-                          
+
                           // Date Filter Button
                           Container(
                             height: 48,
@@ -293,7 +297,8 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
                                 borderRadius: BorderRadius.circular(12),
                                 onTap: _selectDateRange,
                                 child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 16),
                                   child: Icon(
                                     Icons.date_range_rounded,
                                     color: _selectedStartDate != null
@@ -307,9 +312,9 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
                           ),
                         ],
                       ),
-                      
+
                       const SizedBox(height: 16),
-                      
+
                       // Status Filter Chips
                       SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
@@ -325,7 +330,7 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
                           ],
                         ),
                       ),
-                      
+
                       // Active Filters Display
                       if (_selectedStartDate != null || _searchTerm.isNotEmpty)
                         Container(
@@ -352,13 +357,16 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
                                     _searchController.clear();
                                   },
                                 ),
-                              if (_selectedStartDate != null || _searchTerm.isNotEmpty)
+                              if (_selectedStartDate != null ||
+                                  _searchTerm.isNotEmpty)
                                 TextButton(
                                   onPressed: _clearFilters,
                                   style: TextButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 12, vertical: 6),
                                     minimumSize: const Size(0, 0),
-                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
                                   ),
                                   child: const Text(
                                     'Clear All',
@@ -377,7 +385,7 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
                 ),
               ),
             ),
-            
+
             // Schedules List
             Expanded(
               child: FadeTransition(
@@ -415,14 +423,11 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected
-              ? const Color(0xFF4F46E5)
-              : const Color(0xFFF8FAFC),
+          color: isSelected ? const Color(0xFF4F46E5) : const Color(0xFFF8FAFC),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected
-                ? const Color(0xFF4F46E5)
-                : const Color(0xFFE2E8F0),
+            color:
+                isSelected ? const Color(0xFF4F46E5) : const Color(0xFFE2E8F0),
           ),
         ),
         child: Text(
@@ -430,9 +435,7 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w500,
-            color: isSelected
-                ? Colors.white
-                : const Color(0xFF6B7280),
+            color: isSelected ? Colors.white : const Color(0xFF6B7280),
           ),
         ),
       ),
@@ -476,14 +479,14 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
 
   String _formatDateRange() {
     if (_selectedStartDate == null || _selectedEndDate == null) return '';
-    
+
     final start = _selectedStartDate!;
     final end = _selectedEndDate!;
-    
+
     if (start.isAtSameMomentAs(end)) {
       return DateFormat('dd/MM/yyyy').format(start);
     }
-    
+
     return '${DateFormat('dd/MM').format(start)} - ${DateFormat('dd/MM').format(end)}';
   }
 
@@ -493,7 +496,8 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
     }
 
     if (scheduleController.hasError) {
-      return _buildErrorState(scheduleController.errorMessage ?? 'Unknown error occurred');
+      return _buildErrorState(
+          scheduleController.errorMessage ?? 'Unknown error occurred');
     }
 
     if (scheduleController.isEmpty) {
@@ -514,7 +518,7 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
     );
   }
 
-  Widget _buildScheduleCard(schedule) {
+  Widget _buildScheduleCard(ScheduleModel schedule) {
     final now = DateTime.now();
     final scheduleDateTime = schedule.scheduleDateTimeComplete;
     final isUpcoming = scheduleDateTime.isAfter(now);
@@ -582,12 +586,13 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
                       ),
                     ),
                     const SizedBox(width: 12),
-                    _buildStatusBadge(isUpcoming, isToday),
+                    _buildStatusBadge(
+                        isUpcoming, isToday, schedule.scheduleStatus),
                   ],
                 ),
-                
+
                 const SizedBox(height: 16),
-                
+
                 // Intern and DateTime Info
                 Row(
                   children: [
@@ -637,9 +642,9 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
                         ],
                       ),
                     ),
-                    
+
                     const SizedBox(width: 16),
-                    
+
                     // Date Time Info
                     Row(
                       children: [
@@ -661,7 +666,8 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              DateFormat('MMM dd, yyyy').format(schedule.scheduleDate),
+                              DateFormat('MMM dd, yyyy')
+                                  .format(schedule.scheduleDate),
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: Color(0xFF6B7280),
@@ -682,6 +688,41 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
                     ),
                   ],
                 ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    if (schedule.meetLink?.isNotEmpty == true)
+                      TextButton.icon(
+                        icon: const Icon(Icons.video_call_outlined),
+                        label: const Text('Join meeting'),
+                        onPressed: () => _openMeeting(schedule.meetLink!),
+                      ),
+                    if (schedule.id != null)
+                      PopupMenuButton<String>(
+                        tooltip: 'Update session',
+                        onSelected: (action) =>
+                            _updateSession(schedule, action),
+                        itemBuilder: (_) => [
+                          if (schedule.scheduleStatus != 'completed')
+                            const PopupMenuItem(
+                                value: 'complete',
+                                child: Text('Complete and add review')),
+                          if (schedule.scheduleStatus == 'pending')
+                            const PopupMenuItem(
+                                value: 'cancelled',
+                                child: Text('Cancel session')),
+                          if (schedule.scheduleStatus != 'pending')
+                            const PopupMenuItem(
+                                value: 'pending', child: Text('Mark pending')),
+                        ],
+                        child: const Padding(
+                          padding: EdgeInsets.all(12),
+                          child: Text('Update session'),
+                        ),
+                      ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -690,12 +731,97 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
     );
   }
 
-  Widget _buildStatusBadge(bool isUpcoming, bool isToday) {
+  Future<void> _openMeeting(String link) async {
+    final uri = Uri.tryParse(link);
+    var opened = false;
+    if (uri != null &&
+        ['http', 'https'].contains(uri.scheme) &&
+        uri.host.isNotEmpty) {
+      try {
+        opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } catch (_) {
+        opened = false;
+      }
+    }
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to open this meeting link.')),
+      );
+    }
+  }
+
+  Future<void> _updateSession(ScheduleModel schedule, String action) async {
+    final controller = context.read<ScheduleController>();
+    bool success;
+    if (action == 'complete') {
+      var scoreText = '';
+      final formKey = GlobalKey<FormState>();
+      final score = await showDialog<double>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+                title: const Text('Complete session'),
+                content: Form(
+                    key: formKey,
+                    child: TextFormField(
+                      onChanged: (value) => scoreText = value,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      decoration: const InputDecoration(
+                          labelText: 'Review score (1–10)'),
+                      validator: (value) {
+                        final score = double.tryParse(value ?? '');
+                        return score == null ||
+                                !score.isFinite ||
+                                score < 1 ||
+                                score > 10
+                            ? 'Enter a score from 1 to 10'
+                            : null;
+                      },
+                    )),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(dialogContext),
+                      child: const Text('Cancel')),
+                  TextButton(
+                      onPressed: () {
+                        if (formKey.currentState!.validate()) {
+                          Navigator.pop(dialogContext, double.parse(scoreText));
+                        }
+                      },
+                      child: const Text('Complete')),
+                ],
+              ));
+      if (score == null || !mounted) return;
+      final result = await controller.completeSchedule(schedule.id!, score);
+      success = result != null;
+      if (success && mounted)
+        await context.read<ReviewController>().fetchReviews();
+    } else {
+      success = await controller.updateScheduleStatus(schedule.id!, action);
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(
+      success
+          ? 'Session updated successfully.'
+          : controller.errorMessage ?? 'Unable to update session.',
+    )));
+  }
+
+  Widget _buildStatusBadge(bool isUpcoming, bool isToday, String status) {
     String text;
     Color backgroundColor;
     Color textColor;
 
-    if (isToday) {
+    if (status == 'completed') {
+      text = 'Completed';
+      backgroundColor = const Color(0xFFDCFDF7);
+      textColor = const Color(0xFF059669);
+    } else if (status == 'cancelled') {
+      text = 'Cancelled';
+      backgroundColor = const Color(0xFFFEE2E2);
+      textColor = const Color(0xFFDC2626);
+    } else if (isToday) {
       text = 'Today';
       backgroundColor = const Color(0xFFFEF3C7);
       textColor = const Color(0xFFD97706);
@@ -838,8 +964,10 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
   }
 
   Widget _buildEmptyState() {
-    final hasFilters = _selectedStartDate != null || _searchTerm.isNotEmpty || _selectedFilter != 'all';
-    
+    final hasFilters = _selectedStartDate != null ||
+        _searchTerm.isNotEmpty ||
+        _selectedFilter != 'all';
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -873,7 +1001,7 @@ class _ScheduleReportsScreenState extends State<ScheduleReportsScreen>
             ),
             const SizedBox(height: 8),
             Text(
-              hasFilters 
+              hasFilters
                   ? 'Try adjusting your search or filters'
                   : 'Schedules will appear here once you start creating them',
               style: const TextStyle(

@@ -3,10 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:web_scoket/features/MentorMeter/modules/auth/controllers/auth_controller.dart';
 import 'package:web_scoket/features/MentorMeter/modules/auth/create_account_screen.dart';
-import 'package:web_scoket/features/MentorMeter/modules/auth/forgot_password_screen.dart';
 import 'package:web_scoket/features/MentorMeter/modules/auth/widgets/custom_fields.dart';
-import 'package:web_scoket/features/MentorMeter/modules/auth/widgets/custom_google_button.dart';
-import 'package:web_scoket/features/MentorMeter/modules/home/home_screen.dart';
 import 'package:web_scoket/features/MentorMeter/modules/paymentConfig/payment_config_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -235,12 +232,11 @@ class _LoginScreenState extends State<LoginScreen>
                           alignment: Alignment.centerRight,
                           child: TextButton(
                             onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      const ForgotPasswordScreen(),
-                                ),
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                    content: Text(
+                                  'Password reset is currently unavailable. Please contact your administrator.',
+                                )),
                               );
                             },
                             style: TextButton.styleFrom(
@@ -310,41 +306,6 @@ class _LoginScreenState extends State<LoginScreen>
                         ),
 
                         const SizedBox(height: 24),
-
-                        // Divider
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Container(
-                                height: 1,
-                                color: const Color(0xFFE5E7EB),
-                              ),
-                            ),
-                            const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 16),
-                              child: Text(
-                                'OR',
-                                style: TextStyle(
-                                  color: Color(0xFF9CA3AF),
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: Container(
-                                height: 1,
-                                color: const Color(0xFFE5E7EB),
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        const SizedBox(height: 24),
-
-                        CustomGoogleButton(
-                          onSuccess: () {},
-                        ),
 
                         const SizedBox(height: 32),
 
